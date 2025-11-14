@@ -26,7 +26,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_behavioranalytics';
-$plugin->version   = 2025111000;    // YYYYMMDDXX.
+$plugin->version   = 2025111001;    // YYYYMMDDXX.
 $plugin->requires  = 2025041400;    // Moodle 5.0 minimal build.
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = '1.0.0';
