@@ -54,26 +54,31 @@ class inform_admin extends base {
     }
 
     /**
-     * Execute the administrator notification action.
+     * Send a notification message to site administrators.
      *
-     * Sends a message to all site administrators informing them that a
-     * particular user has exceeded the configured behaviour risk threshold.
-     *
-     * @param stdClass $user Moodle user record for the affected user.
+     * @param stdClass $user Affected Moodle user.
      * @param int $score Computed risk score (0–100).
-     * @param string $level Textual risk level (e.g. “Low”, “Medium”, “High”).
+     * @param string $level Localised risk level label.
      * @return void
      */
     public function execute(stdClass $user, int $score, string $level): void {
         $admins = get_admins();
+        $sender = core_user::get_noreply_user();
+
+        $a = (object)[
+            'username' => $user->username,
+            'score'    => $score,
+            'level'    => $level,
+        ];
+
         foreach ($admins as $admin) {
             $msg = new \core\message\message();
             $msg->component = 'local_behavioranalytics';
             $msg->name = 'risk_alert';
-            $msg->userfrom = core_user::get_noreply_user();
+            $msg->userfrom = $sender;
             $msg->userto = $admin;
-            $msg->subject = 'Behavior analytics risk alert';
-            $msg->fullmessage = "User {$user->username} reached risk score {$score} ({$level}).";
+            $msg->subject = get_string('adminalert_subject', 'local_behavioranalytics');
+            $msg->fullmessage = get_string('adminalert_message', 'local_behavioranalytics', $a);
             $msg->fullmessageformat = FORMAT_PLAIN;
             $msg->notification = 1;
 
