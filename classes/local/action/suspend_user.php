@@ -66,7 +66,11 @@ class suspend_user extends base {
             return; // Already suspended.
         }
 
-        $user->suspended = 1;
-        $DB->update_record('user', $user);
+        // Clone to avoid mutating the in-memory user object used elsewhere.
+        $updated = clone $user;
+        $updated->suspended = 1;
+
+        // This triggers core\event\user_updated automatically.
+        user_update_user($updated, false);
     }
 }
